@@ -25,8 +25,8 @@
     "ensure-native": "node cli/bin/swb.js ensure-native"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.0.0",
-    "vitest": "^5.0.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=26"

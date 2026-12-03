@@ -47,6 +47,7 @@ describe('the scripts parse', () => {
     // the release it first booted with, through every security release since.
     const setup = readFileSync(join(CLOUD, 'setup.sh'), 'utf8')
     expect(setup).toContain('Unattended-Upgrade::Origins-Pattern:: "site=deb.nodesource.com";')
+    expect(setup).toContain('Unattended-Upgrade::Origins-Pattern:: "origin=cloudsmith/caddy/stable";')
     expect(setup).toContain('DPkg::Post-Invoke { "/etc/switchboard/node-replaced.sh || true"; };')
   })
 
