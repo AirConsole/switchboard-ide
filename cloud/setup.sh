@@ -105,6 +105,15 @@ cat > /etc/apt/apt.conf.d/52switchboard-nodesource <<'EOF'
 Unattended-Upgrade::Origins-Pattern:: "site=deb.nodesource.com";
 EOF
 
+# Caddy too, for the same reason: it holds the public side of every port, and
+# a machine set up by hand was found running a Caddy seven releases old.
+# Its repository names itself "cloudsmith/caddy/stable", which matches this
+# and nothing else cloudsmith hosts (measured with unattended-upgrade's own
+# matcher).
+cat > /etc/apt/apt.conf.d/52switchboard-caddy <<'EOF'
+Unattended-Upgrade::Origins-Pattern:: "origin=cloudsmith/caddy/stable";
+EOF
+
 # Replacing /usr/bin/node does not patch what is running it: a process keeps
 # the binary it started with, which /proc shows as "/usr/bin/node (deleted)"
 # (measured by replacing a running node the way dpkg does, by rename). So after
