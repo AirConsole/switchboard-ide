@@ -32,10 +32,15 @@ const MAX_LIMITS = 8
  *
  * `% used` is what makes this safe to run over the whole output: the rest of
  * the report is full of percentages ("96% of your usage came from subagent-heavy
- * sessions") and none of them is a limit. The reset clause is optional because
- * it is prose, and prose is the first thing to change.
+ * sessions") and none of them is a limit. What follows it is clauses separated
+ * by `·`, and the reset is looked for among them rather than in a fixed place:
+ * Claude Code 2.1.352 put "27m of 5h" between the two, and a pattern that wanted
+ * `resets` straight after `used` read only the one line without it -- two of
+ * the three rings went blank. The reset clause is optional because it is prose,
+ * and prose is the first thing to change.
  */
-const LIMIT = /^\s*(.{1,60}?):\s*(\d{1,3})%\s+used(?:\s*·\s*resets\s+(.{1,60}?))?\s*$/
+const LIMIT = /^\s*(.{1,60}?):\s*(\d{1,3})%\s+used((?:\s*·[^·]{1,60}){0,6})\s*$/
+const RESETS = /^resets\s+(.{1,60})$/
 
 /**
  * What to call a limit in a bar 40 pixels wide.
@@ -128,7 +133,11 @@ export const parseUsage = (text: string): UsageLimit[] => {
   for (const line of text.split('\n')) {
     const match = LIMIT.exec(line)
     if (!match) continue
-    const [, name, percent, resets] = match
+    const [, name, percent, clauses = ''] = match
+    const resets = clauses
+      .split('·')
+      .map((clause) => RESETS.exec(clause.trim())?.[1])
+      .find((clause) => clause !== undefined)
     if (name === undefined || percent === undefined) continue
     const value = Number(percent)
     if (!Number.isFinite(value)) continue
