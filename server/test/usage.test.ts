@@ -26,6 +26,27 @@ describe('parseUsage', () => {
     expect(parseUsage(REPORT)[0]?.resets).toBe('Sep 9, 4:50pm (UTC)')
   })
 
+  it('finds the reset among other clauses, as Claude Code 2.1.352 prints them', () => {
+    // A clause between `used` and `resets` blanked two of the three rings: the
+    // pattern wanted the reset straight after `used`, so only the line without
+    // one ("Fable") was read.
+    const report = `
+You are currently using your subscription to power your Claude Code usage
+
+Current session: 5% used · 27m of 5h · resets Dec 18, 2pm (UTC)
+Current week (all models): 4% used · day 4 of 7 · resets Dec 22, 9am (UTC)
+Current week (Fable): 0% used · resets Dec 22, 9am (UTC)
+
+Last 24h · 274 requests · 7 sessions
+  32%  Start fresh when you switch tasks · run /clear
+`
+    expect(parseUsage(report).map((limit) => [limit.label, limit.percent, limit.resets])).toEqual([
+      ['session', 5, 'Dec 18, 2pm (UTC)'],
+      ['week', 4, 'Dec 22, 9am (UTC)'],
+      ['fable', 0, 'Dec 22, 9am (UTC)'],
+    ])
+  })
+
   it('ignores percentages in the prose around the limits', () => {
     // `% used` is what makes this safe to run over the whole report: the rest
     // of it is full of percentages and none of them is a limit.
